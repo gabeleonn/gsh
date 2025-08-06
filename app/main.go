@@ -17,7 +17,7 @@ func main() {
 	command, err := bufio.NewReader(os.Stdin).ReadString('\n')
 
 	if err == nil {
-		fmt.Println("Something went wrong!")
+		fmt.Fprintln(os.Stderr, "Error reading input:", err)
 		os.Exit(1)
 	}
 
