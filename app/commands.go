@@ -1,0 +1,78 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+)
+
+type Command struct {
+	Name string
+	Aliases []string
+	Usage string
+	Execute func(args []string)
+}
+
+var builtins = map[string]*Command{}
+
+func Initialize() {
+	register(buildExit())
+	register(buildEcho())
+	register(buildType())
+}
+
+func Execute(rawCommand string) {
+	name, args := ParseCommand(rawCommand)
+
+	if command, ok := builtins[name]; ok {
+		command.Execute(args)
+	} else {
+		fmt.Println(name + ": command not found")
+	}
+}
+
+func register(cmd *Command) {
+	builtins[cmd.Name] = cmd
+}
+
+func buildEcho() *Command {
+	return &Command{
+		"echo",
+		[]string{},
+		"echo $",
+		func(args []string) {
+			output := strings.Join(args, " ")
+    	fmt.Println(output)
+		},
+	}
+}
+
+func buildExit() *Command {
+	return &Command{
+		"exit",
+		[]string{},
+		"exit $",
+		func(args []string) {
+			code := 0
+      if len(args) > 0 {
+        fmt.Sscanf(args[0], "%d", &code)
+      }
+      os.Exit(code)
+		},
+	}
+}
+
+func buildType() *Command {
+	return &Command{
+		"type",
+		[]string{},
+		"type $",
+		func(args []string) {
+			if command, ok := builtins[args[0]]; ok {
+				fmt.Printf("%s is a shell builtin\n", command.Name)
+			} else {
+				fmt.Printf("%s: not found\n", args[0])
+			}
+		},
+	}
+}
