@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strings"
 )
 
 // Ensures gofmt doesn't remove the "fmt" import in stage 1 (feel free to remove this!)
@@ -21,16 +22,18 @@ func main() {
 			os.Exit(1)
 		}
 
-		execute(command)
+		execute(strings.TrimSpace(command))
 	}
 }
 
 func execute(command string) {
-	parsedCommand := command[:len(command)-1]
-	switch parsedCommand {
-		case "exit 0":
+	parsedCommand := strings.SplitN(command, " ", 2)
+	switch parsedCommand[0] {
+		case "exit":
 			os.Exit(0)
+		case "echo":
+			fmt.Println(parsedCommand[1])
 		default:
-			fmt.Println(parsedCommand + ": command not found")
+			fmt.Println(command + ": command not found")
 	}
 }
