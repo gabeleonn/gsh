@@ -71,7 +71,11 @@ func buildType() *Command {
 			if command, ok := builtins[args[0]]; ok {
 				fmt.Printf("%s is a shell builtin\n", command.Name)
 			} else {
-				fmt.Printf("%s: not found\n", args[0])
+				if file, ok := GetExecutableFromPath(args[0]); ok {
+					fmt.Printf("%s is %s\n", args[0], file.fullpath)
+				} else {
+					fmt.Printf("%s: not found\n", args[0])
+				}
 			}
 		},
 	}
