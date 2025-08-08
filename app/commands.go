@@ -112,10 +112,25 @@ func buildCd() *Command {
 		[]string{},
 		"cd $",
 		func(args []string) {
-			err := os.Chdir(args[0])
+			path := os.Getenv("HOME")
+
+			if len(args) > 0 {
+				switch args[0] {
+					case "~":
+						break
+					case "-":
+						path = os.Getenv("OLDPWD")
+					default:
+						path = args[0]
+				}
+			}
+
+			err := os.Chdir(path)
 
 			if err != nil {
-				fmt.Printf("cd: %s: No such file or directory\n", args[0])
+				fmt.Printf("cd: %s: No such file or directory\n", path)
+			} else {
+				os.Setenv("OLDPWD", path)
 			}
 		},
 	}
