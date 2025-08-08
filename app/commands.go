@@ -125,12 +125,13 @@ func buildCd() *Command {
 				}
 			}
 
+			old, _ := os.Getwd()
 			err := os.Chdir(path)
 
 			if err != nil {
 				fmt.Printf("cd: %s: No such file or directory\n", path)
 			} else {
-				os.Setenv("OLDPWD", path)
+				os.Setenv("OLDPWD", old)
 			}
 		},
 	}
