@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 )
 
@@ -27,7 +28,16 @@ func Execute(rawCommand string) {
 	if command, ok := builtins[name]; ok {
 		command.Execute(args)
 	} else {
-		fmt.Println(name + ": command not found")
+		if file, ok := GetExecutableFromPath(name); ok {
+			executable := exec.Command(file.info.Name(), args...)
+			executable.Stdin, executable.Stdout, executable.Stderr = os.Stdin, os.Stdout, os.Stderr
+
+			if err := executable.Run(); err != nil {
+				os.Exit(1)
+			}
+		} else {
+			fmt.Println(name + ": command not found")
+		}
 	}
 }
 
