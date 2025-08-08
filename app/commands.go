@@ -20,6 +20,7 @@ func Initialize() {
 	register(buildExit())
 	register(buildEcho())
 	register(buildType())
+	register((buildPwd()))
 }
 
 func Execute(rawCommand string) {
@@ -86,6 +87,19 @@ func buildType() *Command {
 				} else {
 					fmt.Printf("%s: not found\n", args[0])
 				}
+			}
+		},
+	}
+}
+
+func buildPwd() *Command {
+	return &Command{
+		"pwd",
+		[]string{},
+		"pwd",
+		func(args []string) {
+			if path, err := os.Getwd(); err == nil {
+				fmt.Println(path)
 			}
 		},
 	}
