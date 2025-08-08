@@ -20,7 +20,8 @@ func Initialize() {
 	register(buildExit())
 	register(buildEcho())
 	register(buildType())
-	register((buildPwd()))
+	register(buildPwd())
+	register(buildCd())
 }
 
 func Execute(rawCommand string) {
@@ -100,6 +101,21 @@ func buildPwd() *Command {
 		func(args []string) {
 			if path, err := os.Getwd(); err == nil {
 				fmt.Println(path)
+			}
+		},
+	}
+}
+
+func buildCd() *Command {
+	return &Command{
+		"cd",
+		[]string{},
+		"cd $",
+		func(args []string) {
+			err := os.Chdir(args[0])
+
+			if err != nil {
+				fmt.Printf("cd: %s: No such file or directory\n", args[0])
 			}
 		},
 	}
